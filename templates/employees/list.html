@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Employees - Company Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Employees</h2>
+    <a href="{% url 'add_employee' %}" class="btn btn-success">➕ Add Employee</a>
+</div>
+
+<div class="table-container">
+    <div class="mb-3">
+        <label class="form-label">Sort by:</label>
+        <div class="btn-group" role="group">
+            <a href="?sort=-created_at" class="btn btn-outline-secondary btn-sm {% if sort_by == '-created_at' %}active{% endif %}">Newest</a>
+            <a href="?sort=full_name" class="btn btn-outline-secondary btn-sm {% if sort_by == 'full_name' %}active{% endif %}">Name (A-Z)</a>
+            <a href="?sort=-full_name" class="btn btn-outline-secondary btn-sm {% if sort_by == '-full_name' %}active{% endif %}">Name (Z-A)</a>
+            <a href="?sort=salary" class="btn btn-outline-secondary btn-sm {% if sort_by == 'salary' %}active{% endif %}">Salary Low</a>
+            <a href="?sort=-salary" class="btn btn-outline-secondary btn-sm {% if sort_by == '-salary' %}active{% endif %}">Salary High</a>
+            <a href="?sort=department" class="btn btn-outline-secondary btn-sm {% if sort_by == 'department' %}active{% endif %}">Department</a>
+        </div>
+    </div>
+
+    {% if employees %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                        <tr>
+                            <td>{{ employee.full_name }}</td>
+                            <td>{{ employee.email }}</td>
+                            <td><span class="badge bg-info">{{ employee.department }}</span></td>
+                            <td>${{ employee.salary }}</td>
+                            <td>
+                                <a href="{% url 'edit_employee' employee.pk %}" class="btn btn-primary btn-action">✏️ Edit</a>
+                                <form method="POST" action="{% url 'delete_employee' employee.pk %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-action" onclick="return confirm('Delete this employee?')">🗑️ Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if employees.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1&sort={{ sort_by }}">First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ employees.previous_page_number }}&sort={{ sort_by }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Page {{ employees.number }} of {{ employees.paginator.num_pages }}</span>
+                </li>
+
+                {% if employees.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ employees.next_page_number }}&sort={{ sort_by }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ employees.paginator.num_pages }}&sort={{ sort_by }}">Last</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% else %}
+        <p class="text-center text-muted">No employees found. <a href="{% url 'add_employee' %}">Add one now!</a></p>
+    {% endif %}
+</div>
+{% endblock %}

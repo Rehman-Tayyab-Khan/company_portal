@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - Company Portal{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">Welcome to Company Portal</h1>
+    <p class="lead text-muted">Manage your employees efficiently</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'employee_list' %}" class="btn btn-primary btn-lg mt-3">Go to Employees</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg mt-3">Login to Continue</a>
+    {% endif %}
+</div>
+{% endblock %}

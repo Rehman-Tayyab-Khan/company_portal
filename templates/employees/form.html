@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Company Portal{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="mb-4">{{ title }}</h2>
+    <form method="POST" id="employeeForm" novalidate>
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="id_full_name" class="form-label">Full Name *</label>
+            {{ form.full_name }}
+            <div class="error-message" id="full_name_error"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="id_email" class="form-label">Email *</label>
+            {{ form.email }}
+            <div class="error-message" id="email_error"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="id_department" class="form-label">Department *</label>
+            {{ form.department }}
+            <div class="error-message" id="department_error"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="id_salary" class="form-label">Salary *</label>
+            {{ form.salary }}
+            <div class="error-message" id="salary_error"></div>
+        </div>
+
+        <div class="mb-3">
+            <label for="id_joining_date" class="form-label">Joining Date *</label>
+            {{ form.joining_date }}
+            <div class="error-message" id="joining_date_error"></div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">{{ title }}</button>
+            <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById('employeeForm');
+    const fullNameInput = document.getElementById('id_full_name');
+    const emailInput = document.getElementById('id_email');
+    const departmentInput = document.getElementById('id_department');
+    const salaryInput = document.getElementById('id_salary');
+
+    function validateEmail(email) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(email);
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+    }
+
+    function validateForm() {
+        clearErrors();
+        let isValid = true;
+
+        if (!fullNameInput.value.trim()) {
+            document.getElementById('full_name_error').textContent = 'Full name is required';
+            isValid = false;
+        }
+
+        if (!emailInput.value.trim()) {
+            document.getElementById('email_error').textContent = 'Email is required';
+            isValid = false;
+        } else if (!validateEmail(emailInput.value)) {
+            document.getElementById('email_error').textContent = 'Invalid email format';
+            isValid = false;
+        }
+
+        if (!departmentInput.value.trim()) {
+            document.getElementById('department_error').textContent = 'Department is required';
+            isValid = false;
+        }
+
+        if (!salaryInput.value) {
+            document.getElementById('salary_error').textContent = 'Salary is required';
+            isValid = false;
+        } else if (parseFloat(salaryInput.value) <= 0) {
+            document.getElementById('salary_error').textContent = 'Salary must be a positive number';
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+        }
+    });
+
+    [fullNameInput, emailInput, departmentInput, salaryInput].forEach(input => {
+        input.addEventListener('blur', validateForm);
+    });
+</script>
+{% endblock %}
